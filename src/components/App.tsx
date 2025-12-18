@@ -20,7 +20,7 @@ import {
   Sender,
 } from '../utils/sender';
 import { outputPdf } from '../utils/draw';
-import { saveStylesToLocalStorage, FontSizes, LineHeights, Positions } from '../utils/style';
+import { saveStylesToLocalStorage, FontSizes, LineHeights, Positions, downloadStyleSettings, readStyleSettings } from '../utils/style';
 
 const Page = styled.div`
   font-size: 14px;
@@ -162,6 +162,44 @@ const App = () => {
     saveCsv(families);
   };
 
+  const downloadSettingsWrapper = () => {
+    downloadStyleSettings(
+      positions,
+      fontSizes,
+      lineHeights,
+      addressMaxChars,
+      postalCodeAdvance,
+      senderAddressMaxChars,
+      senderPostalCodeAdvance,
+    );
+  };
+
+  const loadSettingsFromJson = (json: string) => {
+    const settings = readStyleSettings(json);
+    if (settings) {
+      setPositions(settings.positions);
+      setFontSizes(settings.fontSizes);
+      setLineHeights(settings.lineHeights);
+      setAddressMaxChars(settings.addressMaxChars);
+      setPostalCodeAdvance(settings.postalCodeAdvance);
+      if ('senderAddressMaxChars' in settings) {
+        setSenderAddressMaxChars(settings.senderAddressMaxChars);
+      }
+      if ('senderPostalCodeAdvance' in settings) {
+        setSenderPostalCodeAdvance(settings.senderPostalCodeAdvance);
+      }
+      saveStylesToLocalStorage(
+        settings.positions,
+        settings.fontSizes,
+        settings.lineHeights,
+        settings.addressMaxChars,
+        settings.postalCodeAdvance,
+        settings.senderAddressMaxChars || senderAddressMaxChars,
+        settings.senderPostalCodeAdvance || senderPostalCodeAdvance,
+      );
+    }
+  };
+
   const selectedFamilies = useMemo(() => families.filter((family) => family.enabled), [families]);
 
   const setPreviousFamilyIndex = () => {
@@ -286,6 +324,8 @@ const App = () => {
             setSenderPostalCodeAdvance={updateSenderPostalCodeAdvance}
             updateSenderCsvData={updateSenderCsvData}
             saveSenderCsv={saveSenderCsvWrapper}
+            downloadSettings={downloadSettingsWrapper}
+            loadSettings={loadSettingsFromJson}
           />
         </LeftWrapper>
         <Right>

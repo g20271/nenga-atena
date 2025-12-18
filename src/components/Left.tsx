@@ -90,6 +90,8 @@ interface LeftProps {
   setSenderPostalCodeAdvance: (value: number) => void;
   updateSenderCsvData: (text: string) => void;
   saveSenderCsv: () => void;
+  downloadSettings: () => void;
+  loadSettings: (json: string) => void;
 }
 
 const Left = ({
@@ -116,6 +118,8 @@ const Left = ({
   setSenderPostalCodeAdvance,
   updateSenderCsvData,
   saveSenderCsv,
+  downloadSettings,
+  loadSettings,
 }: LeftProps) => {
   const [selectedPart, setSelectedPart] = useState<Part>('name');
 
@@ -132,6 +136,19 @@ const Left = ({
     fileReader.onload = () => {
       if (typeof fileReader.result === 'string') {
         updateSenderCsvData(fileReader.result);
+      }
+    };
+  };
+
+  const readSettingsFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) {
+      return;
+    }
+    const fileReader = new FileReader();
+    fileReader.readAsText(e.target.files[0]);
+    fileReader.onload = () => {
+      if (typeof fileReader.result === 'string') {
+        loadSettings(fileReader.result);
       }
     };
   };
@@ -197,6 +214,16 @@ const Left = ({
             />
           </SenderField>
         ))}
+      </SenderSection>
+      <SenderSection>
+        <SenderTitle>位置設定</SenderTitle>
+        <SenderButtons>
+          <ButtonLabel>
+            <ButtonDiv>設定を開く</ButtonDiv>
+            <FileInput type="file" accept=".json" onChange={readSettingsFile} />
+          </ButtonLabel>
+          <Button type="button" value="設定を保存" onClick={downloadSettings} />
+        </SenderButtons>
       </SenderSection>
     </Wrapper>
   );
