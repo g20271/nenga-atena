@@ -42,6 +42,7 @@ export const drawFamilyImage = async (
   postalCodeAdvance: number,
   senderAddressMaxChars: number,
   senderPostalCodeAdvance: number,
+  convertsToKanjiNumber: boolean,
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
 ) => {
@@ -64,9 +65,9 @@ export const drawFamilyImage = async (
   );
 
   // address
-  const address0 = consistentAddress(family.prefecture + family.municipalities);
-  const address1 = consistentAddress(family.address);
-  const address2 = consistentAddress(family.building);
+  const address0 = consistentAddress(family.prefecture + family.municipalities, convertsToKanjiNumber);
+  const address1 = consistentAddress(family.address, convertsToKanjiNumber);
+  const address2 = consistentAddress(family.building, convertsToKanjiNumber);
 
   const addressLines: string[] = [address0];
   if (addressLines.at(-1)!.length + address1.length > addressMaxChars) {
@@ -112,6 +113,7 @@ export const drawFamilyImage = async (
     const x = positions.name[0] - namei * lineHeights.name;
     const name = consistentAddress(
       (namei === 0 ? familyName : '　'.repeat(familyName.length)) + names[namei],
+      convertsToKanjiNumber,
     );
     // for (let i = 0; i < name.length; i++) {
     //   const y = positions.name[1] + fontSizes.name * i;
@@ -162,9 +164,9 @@ export const drawFamilyImage = async (
     );
 
     // sender address
-    const senderAddress0 = consistentAddress(sender.prefecture + sender.municipalities);
-    const senderAddress1 = consistentAddress(sender.address);
-    const senderAddress2 = consistentAddress(sender.building);
+    const senderAddress0 = consistentAddress(sender.prefecture + sender.municipalities, convertsToKanjiNumber);
+    const senderAddress1 = consistentAddress(sender.address, convertsToKanjiNumber);
+    const senderAddress2 = consistentAddress(sender.building, convertsToKanjiNumber);
 
     const senderAddressLines: string[] = [senderAddress0];
     if (senderAddressLines.at(-1)!.length + senderAddress1.length > senderAddressMaxChars) {
@@ -206,6 +208,7 @@ export const drawFamilyImage = async (
       const x = positions.senderName[0] - namei * lineHeights.senderName;
       const name = consistentAddress(
         (namei === 0 ? senderFamilyName : '　'.repeat(senderFamilyName.length)) + senderNames[namei],
+        convertsToKanjiNumber,
       );
       drawLineChars(
         name,
@@ -248,6 +251,7 @@ export const outputPdf = async (
   postalCodeAdvance: number,
   senderAddressMaxChars: number,
   senderPostalCodeAdvance: number,
+  convertsToKanjiNumber: boolean,
 ) => {
   const widthPt = mmToPt(width);
   const heightPt = mmToPt(height);
@@ -273,6 +277,7 @@ export const outputPdf = async (
       postalCodeAdvance,
       senderAddressMaxChars,
       senderPostalCodeAdvance,
+      convertsToKanjiNumber,
       canvas,
       context,
     );

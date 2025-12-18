@@ -48,6 +48,7 @@ interface PostCardProps {
   postalCodeAdvance: number;
   senderAddressMaxChars: number;
   senderPostalCodeAdvance: number;
+  convertsToKanjiNumber: boolean;
   selectedPart: Part;
   setSelectedPart: (part: Part) => void;
 }
@@ -63,6 +64,7 @@ const PostCard = ({
   postalCodeAdvance,
   senderAddressMaxChars,
   senderPostalCodeAdvance,
+  convertsToKanjiNumber,
   selectedPart,
   setSelectedPart,
 }: PostCardProps) => {
@@ -133,6 +135,7 @@ const PostCard = ({
         postalCodeAdvance,
         senderAddressMaxChars,
         senderPostalCodeAdvance,
+        convertsToKanjiNumber,
         canvasRef.current,
         context,
       );
@@ -148,6 +151,7 @@ const PostCard = ({
     postalCodeAdvance,
     senderAddressMaxChars,
     senderPostalCodeAdvance,
+    convertsToKanjiNumber,
   ]);
 
   return (

@@ -60,6 +60,7 @@ const App = () => {
   const [selectedFamilyIndex, setSelectedFamilyIndex] = useState(0);
   const [editsCsv, setEditsCsv] = useState(false);
   const [displaysOnlyPrintable, setDisplaysOnlyPrintable] = useState(false);
+  const [convertsToKanjiNumber, setConvertsToKanjiNumber] = useState(false);
 
   // sender
   const [sender, setSender] = useState<Sender>(createEmptySender());
@@ -186,6 +187,7 @@ const App = () => {
       postalCodeAdvance,
       senderAddressMaxChars,
       senderPostalCodeAdvance,
+      convertsToKanjiNumber,
     );
   };
 
@@ -227,7 +229,21 @@ const App = () => {
         }
       }
     }
+
+    const settingsJson = localStorage.getItem('settings');
+    if (settingsJson) {
+      const settings = JSON.parse(settingsJson);
+      if ('convertsToKanjiNumber' in settings) {
+        setConvertsToKanjiNumber(settings.convertsToKanjiNumber);
+      }
+    }
   }, []);
+
+  // save settings to localStorage
+  useEffect(() => {
+    const settings = { convertsToKanjiNumber };
+    localStorage.setItem('settings', JSON.stringify(settings));
+  }, [convertsToKanjiNumber]);
 
   return (
     <Page>
@@ -235,9 +251,11 @@ const App = () => {
         <Header
           editsCsv={editsCsv}
           displaysOnlyPrintable={displaysOnlyPrintable}
+          convertsToKanjiNumber={convertsToKanjiNumber}
           updateCsvData={updateCsvData}
           setEditsCsv={setEditsCsv}
           setDisplaysOnlyPrintable={setDisplaysOnlyPrintable}
+          setConvertsToKanjiNumber={setConvertsToKanjiNumber}
           outputPdf={outputPdfWrapper}
           saveCsv={saveCsvWrapper}
         />
@@ -255,6 +273,7 @@ const App = () => {
             postalCodeAdvance={postalCodeAdvance}
             senderAddressMaxChars={senderAddressMaxChars}
             senderPostalCodeAdvance={senderPostalCodeAdvance}
+            convertsToKanjiNumber={convertsToKanjiNumber}
             setPreviousFamilyIndex={setPreviousFamilyIndex}
             setNextFamilyIndex={setNextFamilyIndex}
             setSender={updateSender}

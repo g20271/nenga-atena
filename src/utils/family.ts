@@ -85,10 +85,33 @@ export const saveFamiliesToLocalStorage = (families: Family[]) => {
   localStorage.setItem('families', json);
 };
 
-export const consistentAddress = (address: string) => {
-  return address
+export const convertNumbersToKanji = (text: string): string => {
+  const kanjiNumbers: { [key: string]: string } = {
+    '0': '〇',
+    '1': '一',
+    '2': '二',
+    '3': '三',
+    '4': '四',
+    '5': '五',
+    '6': '六',
+    '7': '七',
+    '8': '八',
+    '9': '九',
+  };
+
+  return text.replace(/[0-9]/g, (digit) => kanjiNumbers[digit] || digit);
+};
+
+export const consistentAddress = (address: string, convertToKanji: boolean = false) => {
+  let result = address
     .replace(/[A-Za-z0-9]/g, (s) => String.fromCharCode(s.charCodeAt(0) + 0xfee0))
     .replace(/-/g, '―');
+
+  if (convertToKanji) {
+    result = convertNumbersToKanji(result);
+  }
+
+  return result;
 };
 
 export const isEmptyFamily = (family: Family) =>

@@ -77,6 +77,7 @@ interface LeftProps {
   postalCodeAdvance: number;
   senderAddressMaxChars: number;
   senderPostalCodeAdvance: number;
+  convertsToKanjiNumber: boolean;
   setPreviousFamilyIndex: () => void;
   setNextFamilyIndex: () => void;
   setSender: (value: Sender) => void;
@@ -102,6 +103,7 @@ const Left = ({
   postalCodeAdvance,
   senderAddressMaxChars,
   senderPostalCodeAdvance,
+  convertsToKanjiNumber,
   setPreviousFamilyIndex,
   setNextFamilyIndex,
   setSender,
@@ -147,6 +149,7 @@ const Left = ({
         postalCodeAdvance={postalCodeAdvance}
         senderAddressMaxChars={senderAddressMaxChars}
         senderPostalCodeAdvance={senderPostalCodeAdvance}
+        convertsToKanjiNumber={convertsToKanjiNumber}
         selectedPart={selectedPart}
         setSelectedPart={setSelectedPart}
       />

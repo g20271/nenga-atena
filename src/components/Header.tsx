@@ -39,9 +39,11 @@ const VerticalLine = styled.div`
 interface HeaderProps {
   editsCsv: boolean;
   displaysOnlyPrintable: boolean;
+  convertsToKanjiNumber: boolean;
   updateCsvData: (text: string) => void;
   setEditsCsv: (value: boolean) => void;
   setDisplaysOnlyPrintable: (value: boolean) => void;
+  setConvertsToKanjiNumber: (value: boolean) => void;
   outputPdf: () => void;
   saveCsv: () => void;
 }
@@ -49,9 +51,11 @@ interface HeaderProps {
 export const Header = ({
   editsCsv,
   displaysOnlyPrintable,
+  convertsToKanjiNumber,
   updateCsvData,
   setEditsCsv,
   setDisplaysOnlyPrintable,
+  setConvertsToKanjiNumber,
   outputPdf,
   saveCsv,
 }: HeaderProps) => {
@@ -61,6 +65,10 @@ export const Header = ({
 
   const changeDisplaysOnlyPrintable = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDisplaysOnlyPrintable(e.target.checked);
+  };
+
+  const changeConvertsToKanjiNumber = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setConvertsToKanjiNumber(e.target.checked);
   };
 
   const readCsvFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -113,6 +121,14 @@ export const Header = ({
             checked={displaysOnlyPrintable}
           />
           印刷行のみ表示
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            onChange={changeConvertsToKanjiNumber}
+            checked={convertsToKanjiNumber}
+          />
+          住所を漢数字に変換
         </label>
       </Navigation>
     </Wrapper>
