@@ -87,19 +87,19 @@ export const saveFamiliesToLocalStorage = (families: Family[]) => {
 
 export const convertNumbersToKanji = (text: string): string => {
   const kanjiNumbers: { [key: string]: string } = {
-    '0': '〇',
-    '1': '一',
-    '2': '二',
-    '3': '三',
-    '4': '四',
-    '5': '五',
-    '6': '六',
-    '7': '七',
-    '8': '八',
-    '9': '九',
+    '0': '〇', '０': '〇',
+    '1': '一', '１': '一',
+    '2': '二', '２': '二',
+    '3': '三', '３': '三',
+    '4': '四', '４': '四',
+    '5': '五', '５': '五',
+    '6': '六', '６': '六',
+    '7': '七', '７': '七',
+    '8': '八', '８': '八',
+    '9': '九', '９': '九',
   };
 
-  return text.replace(/[0-9]/g, (digit) => kanjiNumbers[digit] || digit);
+  return text.replace(/[0-9０-９]/g, (digit) => kanjiNumbers[digit] || digit);
 };
 
 export const consistentAddress = (address: string, convertToKanji: boolean = false) => {
