@@ -88,10 +88,10 @@ const App = () => {
     postalCode: [45, 11.75],
     address: [90, 30],
     organization: [...DEFAULT_ORGANIZATION_POSITION],
-    name: [62, 48],
+    name: [50, 74],
     senderPostalCode: [6.5, 123],
     senderAddress: [30, 70],
-    senderName: [18, 80],
+    senderName: [15, 94],
   });
   const [fontSizes, setFontSizes] = useState<FontSizes>({
     postalCode: 8,

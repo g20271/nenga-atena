@@ -32,6 +32,67 @@ export const drawLineChars = (
   }
 };
 
+const parseConsecutiveName = (rawName: string): { surname: string; givenName: string } => {
+  const trimmed = rawName.trim();
+  const match = trimmed.match(/^([^\s　]+)[\s　]+(.+)$/);
+  if (match) {
+    return { surname: match[1], givenName: match[2] };
+  }
+  return { surname: '', givenName: trimmed };
+};
+
+interface NameEntry {
+  surname: string;
+  givenName: string;
+  title: string;
+}
+
+export const getNameEntries = (family: Family): NameEntry[] => {
+  const nameEntries: NameEntry[] = [];
+  if (family.personalName.length > 0 || family.familyName.length > 0) {
+    nameEntries.push({
+      surname: family.familyName,
+      givenName: family.personalName,
+      title: family.title || '',
+    });
+  }
+  const consecutivePairs: [string, string][] = [
+    [family.consecutiveName1, family.consecutiveTitle1 || ''],
+    [family.consecutiveName2, family.consecutiveTitle2 || ''],
+    [family.consecutiveName3, family.consecutiveTitle3 || ''],
+  ];
+  for (const [rawName, rawTitle] of consecutivePairs) {
+    if (rawName.length > 0) {
+      const { surname, givenName } = parseConsecutiveName(rawName);
+      nameEntries.push({ surname, givenName, title: rawTitle });
+    }
+  }
+  return nameEntries;
+};
+
+export const getNameBlockRightEdgeX = (
+  columnCount: number,
+  positions: Positions,
+  fontSizes: FontSizes,
+  lineHeights: LineHeights,
+): number => {
+  const count = Math.max(1, columnCount);
+  return positions.name[0] + ((count - 1) / 2) * lineHeights.name + fontSizes.name / 2;
+};
+
+export const getOrganizationOrigin = (
+  family: Family | undefined,
+  positions: Positions,
+  fontSizes: FontSizes,
+  lineHeights: LineHeights,
+): [number, number] => {
+  const columnCount = family ? Math.max(1, getNameEntries(family).length) : 1;
+  const nameRightEdgeX = getNameBlockRightEdgeX(columnCount, positions, fontSizes, lineHeights);
+  const orgPosX = nameRightEdgeX + positions.organization[0] + fontSizes.organization;
+  const orgPosY = positions.name[1] + positions.organization[1];
+  return [orgPosX, orgPosY];
+};
+
 export const drawFamilyImage = async (
   family: Family,
   sender: Sender,
@@ -102,8 +163,13 @@ export const drawFamilyImage = async (
     );
   }
 
-  // organization
+  // name
+  const nameEntries = getNameEntries(family);
+  const nameCount = nameEntries.length;
+
+  // organization (relative to recipient name position)
   if (family.organization && family.organization.length > 0) {
+    const [orgPosX, orgPosY] = getOrganizationOrigin(family, positions, fontSizes, lineHeights);
     const orgLines = family.organization
       .split(/\n/)
       .map((line) => consistentAddress(line, convertsToKanjiNumber))
@@ -112,8 +178,8 @@ export const drawFamilyImage = async (
       drawLineChars(
         orgLines[linei],
         [
-          positions.organization[0] - lineHeights.organization * linei,
-          positions.organization[1] + fontSizes.organization * linei,
+          orgPosX - lineHeights.organization * linei,
+          orgPosY + fontSizes.organization * linei,
         ],
         fontName,
         fontSizes.organization,
@@ -121,42 +187,6 @@ export const drawFamilyImage = async (
         true,
         context,
       );
-    }
-  }
-
-  // name
-  const parseConsecutiveName = (rawName: string): { surname: string; givenName: string } => {
-    const trimmed = rawName.trim();
-    const match = trimmed.match(/^([^\s　]+)[\s　]+(.+)$/);
-    if (match) {
-      return { surname: match[1], givenName: match[2] };
-    }
-    return { surname: '', givenName: trimmed };
-  };
-
-  interface NameEntry {
-    surname: string;
-    givenName: string;
-    title: string;
-  }
-
-  const nameEntries: NameEntry[] = [];
-  if (family.personalName.length > 0 || family.familyName.length > 0) {
-    nameEntries.push({
-      surname: family.familyName,
-      givenName: family.personalName,
-      title: family.title || '',
-    });
-  }
-  const consecutivePairs: [string, string][] = [
-    [family.consecutiveName1, family.consecutiveTitle1 || ''],
-    [family.consecutiveName2, family.consecutiveTitle2 || ''],
-    [family.consecutiveName3, family.consecutiveTitle3 || ''],
-  ];
-  for (const [rawName, rawTitle] of consecutivePairs) {
-    if (rawName.length > 0) {
-      const { surname, givenName } = parseConsecutiveName(rawName);
-      nameEntries.push({ surname, givenName, title: rawTitle });
     }
   }
 
@@ -169,23 +199,29 @@ export const drawFamilyImage = async (
       ? '　'
       : '';
 
+  const suffixRatio = 1.0;
+  const suffixFontSize = fontSizes.name * suffixRatio;
+  const suffixText = family.honorific && family.honorific.length > 0 ? family.honorific : '様';
+  const suffixGap = 4;
+  const nameBodyHeight =
+    fontSizes.name * (maxSurnameLength + surnameSeparator.length + maxPersonalNameLength);
+  const suffixHeight = suffixText.length * suffixFontSize;
+
   const maxTitleLength = Math.max(0, ...nameEntries.map((entry) => entry.title.length));
   const titleRatio = 0.5;
   const titleFontSize = fontSizes.name * titleRatio;
   const titleGap = fontSizes.name * 0.25;
-  const minTitleTopY = 30;
-  let effectiveNameY = positions.name[1];
-  if (maxTitleLength > 0) {
-    const maxTitleHeight = maxTitleLength * titleFontSize;
-    const desiredTitleTopY = positions.name[1] - titleGap - maxTitleHeight;
-    if (desiredTitleTopY < minTitleTopY) {
-      effectiveNameY = positions.name[1] + (minTitleTopY - desiredTitleTopY);
-    }
-  }
+  const titleBlockHeight = maxTitleLength > 0 ? maxTitleLength * titleFontSize + titleGap : 0;
 
-  for (let namei = 0; namei < nameEntries.length; namei++) {
+  const totalNameBlockHeight = titleBlockHeight + nameBodyHeight + suffixGap + suffixHeight;
+  const minBlockTopY = 26;
+  const blockTopY = Math.max(minBlockTopY, positions.name[1] - totalNameBlockHeight / 2);
+  const effectiveNameY = blockTopY + titleBlockHeight;
+
+  for (let namei = 0; namei < nameCount; namei++) {
     const entry = nameEntries[namei];
-    const x = positions.name[0] - namei * lineHeights.name;
+    const colCenterX = positions.name[0] + ((nameCount - 1) / 2 - namei) * lineHeights.name;
+    const x = colCenterX + fontSizes.name / 2;
 
     if (entry.title.length > 0) {
       const titleText = consistentAddress(entry.title, convertsToKanjiNumber);
@@ -218,13 +254,7 @@ export const drawFamilyImage = async (
       true,
       context,
     );
-    const suffixRatio = 1.0;
-    const suffixFontSize = fontSizes.name * suffixRatio;
-    const suffixText = family.honorific && family.honorific.length > 0 ? family.honorific : '様';
-    const suffixY =
-      effectiveNameY +
-      fontSizes.name * (maxSurnameLength + surnameSeparator.length + maxPersonalNameLength) +
-      4;
+    const suffixY = effectiveNameY + nameBodyHeight + suffixGap;
     drawLineChars(
       suffixText,
       [x - (fontSizes.name * (1.0 - suffixRatio)) / 2, suffixY],
@@ -295,24 +325,31 @@ export const drawFamilyImage = async (
       );
     }
 
-    // sender name
+    // sender name (centered around positions.senderName)
     const senderNames = [
       effectiveSender.personalName,
       effectiveSender.consecutiveName1,
       effectiveSender.consecutiveName2,
       effectiveSender.consecutiveName3,
     ].filter((name) => name.length > 0);
+    const senderCount = senderNames.length;
     const maxSenderPersonalNameLength = Math.max(0, ...senderNames.map((name) => name.length));
     const trimmedSenderFamilyName = effectiveSender.familyName.replace(/[ 　]+$/, '');
     const senderFamilyName =
       trimmedSenderFamilyName +
       (trimmedSenderFamilyName.length > 0 &&
+      maxSenderPersonalNameLength > 0 &&
       trimmedSenderFamilyName.length + maxSenderPersonalNameLength < 8
         ? '　'
         : '');
+    const senderTotalHeight =
+      (senderFamilyName.length + maxSenderPersonalNameLength) * fontSizes.senderName;
+    const senderNameTopY = positions.senderName[1] - senderTotalHeight / 2;
 
-    for (let namei = 0; namei < senderNames.length; namei++) {
-      const x = positions.senderName[0] - namei * lineHeights.senderName;
+    for (let namei = 0; namei < senderCount; namei++) {
+      const colCenterX =
+        positions.senderName[0] + ((senderCount - 1) / 2 - namei) * lineHeights.senderName;
+      const x = colCenterX + fontSizes.senderName / 2;
       const justifiedSenderGivenName = justifyName(senderNames[namei], maxSenderPersonalNameLength);
       const name = consistentAddress(
         (namei === 0 ? senderFamilyName : '　'.repeat(senderFamilyName.length)) +
@@ -321,7 +358,7 @@ export const drawFamilyImage = async (
       );
       drawLineChars(
         name,
-        [x, positions.senderName[1]],
+        [x, senderNameTopY],
         fontName,
         fontSizes.senderName,
         fontSizes.senderName,

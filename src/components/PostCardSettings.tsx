@@ -13,6 +13,12 @@ const Details = styled.div`
 
 const DetailedLine = styled.div``;
 
+const HintText = styled.div`
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 2px;
+`;
+
 const LeftLabel = styled.div`
   width: 6.2em;
   margin-right: 8px;
@@ -138,8 +144,20 @@ const PostCardSettings = ({
         setSelectedItem={setSelectedPart}
       />
       <Details>
+        {(selectedPart === 'name' || selectedPart === 'senderName') && (
+          <HintText>※ 1行〜複数行全体の中心位置を指定します</HintText>
+        )}
+        {selectedPart === 'organization' && (
+          <HintText>※ 名前の右端・中心からの相対位置を指定します</HintText>
+        )}
         <DetailedLine>
-          <LeftLabel>X 座標</LeftLabel>
+          <LeftLabel>
+            {selectedPart === 'organization'
+              ? '相対 X 座標'
+              : selectedPart === 'name' || selectedPart === 'senderName'
+              ? '中心 X 座標'
+              : 'X 座標'}
+          </LeftLabel>
           <label>
             <Input
               type="number"
@@ -152,7 +170,13 @@ const PostCardSettings = ({
           </label>{' '}
         </DetailedLine>
         <DetailedLine>
-          <LeftLabel>Y 座標</LeftLabel>
+          <LeftLabel>
+            {selectedPart === 'organization'
+              ? '相対 Y 座標'
+              : selectedPart === 'name' || selectedPart === 'senderName'
+              ? '中心 Y 座標'
+              : 'Y 座標'}
+          </LeftLabel>
           <label>
             <Input
               type="number"

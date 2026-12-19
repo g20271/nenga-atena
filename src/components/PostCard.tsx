@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import styled from 'styled-components';
-import { drawLineChars, mmToCanvasPx } from '../utils/draw';
+import { drawFamilyImage, getOrganizationOrigin, mmToCanvasPx } from '../utils/draw';
 import { Family } from '../utils/family';
 import { Sender } from '../utils/sender';
-import { drawFamilyImage } from '../utils/draw';
 import { FontSizes, LineHeights, Part, Positions } from '../utils/style';
 
 const Card = styled.div`
@@ -78,6 +77,17 @@ const PostCard = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasBorderRef = useRef<HTMLCanvasElement>(null);
 
+  const getPartCrosshairPosition = (part: Part): [number, number] => {
+    if (part === 'organization') {
+      const currentFamily =
+        selectedFamilyIndex >= 0 && selectedFamilyIndex < families.length
+          ? families[selectedFamilyIndex]
+          : undefined;
+      return getOrganizationOrigin(currentFamily, positions, fontSizes, lineHeights);
+    }
+    return positions[part];
+  };
+
   const onMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const bounding = e.currentTarget.getBoundingClientRect();
     const x = e.pageX - bounding.left;
@@ -89,10 +99,11 @@ const PostCard = ({
 
     const parts: Part[] = ['name', 'organization', 'address', 'postalCode', 'senderName', 'senderAddress', 'senderPostalCode'];
     for (const part of parts) {
-      const left = mmToScreenPx(positions[part][0] - 4);
-      const right = mmToScreenPx(positions[part][0] + 4);
-      const top = mmToScreenPx(positions[part][1] - 4);
-      const bottom = mmToScreenPx(positions[part][1] + 4);
+      const [px, py] = getPartCrosshairPosition(part);
+      const left = mmToScreenPx(px - 4);
+      const right = mmToScreenPx(px + 4);
+      const top = mmToScreenPx(py - 4);
+      const bottom = mmToScreenPx(py + 4);
       if (left <= x && x <= right && top <= y && y <= bottom) {
         setSelectedPart(part);
         break;
@@ -113,15 +124,16 @@ const PostCard = ({
 
     const parts: Part[] = ['name', 'organization', 'address', 'postalCode', 'senderName', 'senderAddress', 'senderPostalCode'];
     for (const part of parts) {
+      const [px, py] = getPartCrosshairPosition(part);
       context.strokeStyle = selectedPart === part ? '#00f' : '#ccc';
       context.beginPath();
-      context.moveTo(mmToCanvasPx(positions[part][0] - 4), mmToCanvasPx(positions[part][1]));
-      context.lineTo(mmToCanvasPx(positions[part][0] + 4), mmToCanvasPx(positions[part][1]));
-      context.moveTo(mmToCanvasPx(positions[part][0]), mmToCanvasPx(positions[part][1] - 4));
-      context.lineTo(mmToCanvasPx(positions[part][0]), mmToCanvasPx(positions[part][1] + 4));
+      context.moveTo(mmToCanvasPx(px - 4), mmToCanvasPx(py));
+      context.lineTo(mmToCanvasPx(px + 4), mmToCanvasPx(py));
+      context.moveTo(mmToCanvasPx(px), mmToCanvasPx(py - 4));
+      context.lineTo(mmToCanvasPx(px), mmToCanvasPx(py + 4));
       context.stroke();
     }
-  }, [selectedPart, positions, fontSizes, lineHeights]);
+  }, [selectedPart, positions, fontSizes, lineHeights, families, selectedFamilyIndex]);
 
   useEffect(() => {
     if (!canvasRef.current) {

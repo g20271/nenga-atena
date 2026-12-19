@@ -11,7 +11,7 @@ export type Positions = { [key in Part]: [number, number] };
 export type FontSizes = { [key in Part]: number };
 export type LineHeights = { [key in Part]: number };
 
-export const DEFAULT_ORGANIZATION_POSITION: [number, number] = [74, 34];
+export const DEFAULT_ORGANIZATION_POSITION: [number, number] = [6, -40];
 export const DEFAULT_ORGANIZATION_FONT_SIZE = 4.5;
 export const DEFAULT_ORGANIZATION_LINE_HEIGHT = 6;
 
@@ -19,10 +19,10 @@ export const normalizePositions = (positions: Partial<Positions>): Positions => 
   postalCode: positions.postalCode ?? [45, 11.75],
   address: positions.address ?? [90, 30],
   organization: positions.organization ?? [...DEFAULT_ORGANIZATION_POSITION],
-  name: positions.name ?? [62, 48],
+  name: positions.name ?? [50, 74],
   senderPostalCode: positions.senderPostalCode ?? [6.5, 123],
   senderAddress: positions.senderAddress ?? [30, 70],
-  senderName: positions.senderName ?? [18, 80],
+  senderName: positions.senderName ?? [15, 94],
 });
 
 export const normalizeFontSizes = (fontSizes: Partial<FontSizes>): FontSizes => ({
