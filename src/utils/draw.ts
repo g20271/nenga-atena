@@ -218,7 +218,7 @@ export const drawFamilyImage = async (
       true,
       context,
     );
-    const suffixRatio = 0.7;
+    const suffixRatio = 1.0;
     const suffixFontSize = fontSizes.name * suffixRatio;
     const suffixText = family.honorific && family.honorific.length > 0 ? family.honorific : '様';
     const suffixY =
