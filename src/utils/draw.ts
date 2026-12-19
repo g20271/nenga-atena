@@ -43,6 +43,8 @@ export const drawFamilyImage = async (
   senderAddressMaxChars: number,
   senderPostalCodeAdvance: number,
   convertsToKanjiNumber: boolean,
+  addressAlignBottom: boolean,
+  addressLine2Offset: number,
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
 ) => {
@@ -81,11 +83,16 @@ export const drawFamilyImage = async (
   addressLines[addressLines.length - 1] += address2;
 
   for (let linei = 0; linei < addressLines.length; linei++) {
+    const baseIndentChars =
+      linei > 0 && addressAlignBottom
+        ? Math.max(linei, addressLines[0].length - addressLines[linei].length)
+        : linei;
+    const extraOffsetMm = linei > 0 ? addressLine2Offset * linei : 0;
     drawLineChars(
       addressLines[linei],
       [
         positions.address[0] - lineHeights.address * linei,
-        positions.address[1] + fontSizes.address * linei,
+        positions.address[1] + fontSizes.address * baseIndentChars + extraOffsetMm,
       ],
       fontName,
       fontSizes.address,
@@ -326,6 +333,8 @@ export const outputPdf = async (
   senderAddressMaxChars: number,
   senderPostalCodeAdvance: number,
   convertsToKanjiNumber: boolean,
+  addressAlignBottom: boolean,
+  addressLine2Offset: number,
 ) => {
   const widthPt = mmToPt(width);
   const heightPt = mmToPt(height);
@@ -352,6 +361,8 @@ export const outputPdf = async (
       senderAddressMaxChars,
       senderPostalCodeAdvance,
       convertsToKanjiNumber,
+      addressAlignBottom,
+      addressLine2Offset,
       canvas,
       context,
     );

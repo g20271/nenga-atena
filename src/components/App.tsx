@@ -99,40 +99,52 @@ const App = () => {
   const [postalCodeAdvance, setPostalCodeAdvance] = useState<number>(7);
   const [senderAddressMaxChars, setSenderAddressMaxChars] = useState<number>(16);
   const [senderPostalCodeAdvance, setSenderPostalCodeAdvance] = useState<number>(4.1);
+  const [addressAlignBottom, setAddressAlignBottom] = useState<boolean>(false);
+  const [addressLine2Offset, setAddressLine2Offset] = useState<number>(0);
 
   const updatePositions = (value: Positions) => {
     setPositions(value);
-    saveStylesToLocalStorage(value, fontSizes, lineHeights, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance);
+    saveStylesToLocalStorage(value, fontSizes, lineHeights, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance, addressAlignBottom, addressLine2Offset);
   };
 
   const updateFontSizes = (value: FontSizes) => {
     setFontSizes(value);
-    saveStylesToLocalStorage(positions, value, lineHeights, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance);
+    saveStylesToLocalStorage(positions, value, lineHeights, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance, addressAlignBottom, addressLine2Offset);
   };
 
   const updateLineHeights = (value: LineHeights) => {
     setLineHeights(value);
-    saveStylesToLocalStorage(positions, fontSizes, value, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance);
+    saveStylesToLocalStorage(positions, fontSizes, value, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance, addressAlignBottom, addressLine2Offset);
   };
 
   const updateAddressMaxChars = (value: number) => {
     setAddressMaxChars(value);
-    saveStylesToLocalStorage(positions, fontSizes, lineHeights, value, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance);
+    saveStylesToLocalStorage(positions, fontSizes, lineHeights, value, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance, addressAlignBottom, addressLine2Offset);
   };
 
   const updatePostalCodeAdvance = (value: number) => {
     setPostalCodeAdvance(value);
-    saveStylesToLocalStorage(positions, fontSizes, lineHeights, addressMaxChars, value, senderAddressMaxChars, senderPostalCodeAdvance);
+    saveStylesToLocalStorage(positions, fontSizes, lineHeights, addressMaxChars, value, senderAddressMaxChars, senderPostalCodeAdvance, addressAlignBottom, addressLine2Offset);
   };
 
   const updateSenderAddressMaxChars = (value: number) => {
     setSenderAddressMaxChars(value);
-    saveStylesToLocalStorage(positions, fontSizes, lineHeights, addressMaxChars, postalCodeAdvance, value, senderPostalCodeAdvance);
+    saveStylesToLocalStorage(positions, fontSizes, lineHeights, addressMaxChars, postalCodeAdvance, value, senderPostalCodeAdvance, addressAlignBottom, addressLine2Offset);
   };
 
   const updateSenderPostalCodeAdvance = (value: number) => {
     setSenderPostalCodeAdvance(value);
-    saveStylesToLocalStorage(positions, fontSizes, lineHeights, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, value);
+    saveStylesToLocalStorage(positions, fontSizes, lineHeights, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, value, addressAlignBottom, addressLine2Offset);
+  };
+
+  const updateAddressAlignBottom = (value: boolean) => {
+    setAddressAlignBottom(value);
+    saveStylesToLocalStorage(positions, fontSizes, lineHeights, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance, value, addressLine2Offset);
+  };
+
+  const updateAddressLine2Offset = (value: number) => {
+    setAddressLine2Offset(value);
+    saveStylesToLocalStorage(positions, fontSizes, lineHeights, addressMaxChars, postalCodeAdvance, senderAddressMaxChars, senderPostalCodeAdvance, addressAlignBottom, value);
   };
 
   // sender
@@ -176,6 +188,8 @@ const App = () => {
       postalCodeAdvance,
       senderAddressMaxChars,
       senderPostalCodeAdvance,
+      addressAlignBottom,
+      addressLine2Offset,
     );
   };
 
@@ -193,6 +207,12 @@ const App = () => {
       if ('senderPostalCodeAdvance' in settings) {
         setSenderPostalCodeAdvance(settings.senderPostalCodeAdvance);
       }
+      const nextAddressAlignBottom =
+        typeof settings.addressAlignBottom === 'boolean' ? settings.addressAlignBottom : false;
+      const nextAddressLine2Offset =
+        typeof settings.addressLine2Offset === 'number' ? settings.addressLine2Offset : 0;
+      setAddressAlignBottom(nextAddressAlignBottom);
+      setAddressLine2Offset(nextAddressLine2Offset);
       saveStylesToLocalStorage(
         settings.positions,
         settings.fontSizes,
@@ -201,6 +221,8 @@ const App = () => {
         settings.postalCodeAdvance,
         settings.senderAddressMaxChars || senderAddressMaxChars,
         settings.senderPostalCodeAdvance || senderPostalCodeAdvance,
+        nextAddressAlignBottom,
+        nextAddressLine2Offset,
       );
     }
   };
@@ -231,6 +253,8 @@ const App = () => {
       senderAddressMaxChars,
       senderPostalCodeAdvance,
       convertsToKanjiNumber,
+      addressAlignBottom,
+      addressLine2Offset,
     );
   };
 
@@ -269,6 +293,12 @@ const App = () => {
         }
         if ('senderPostalCodeAdvance' in styles) {
           setSenderPostalCodeAdvance(styles.senderPostalCodeAdvance);
+        }
+        if ('addressAlignBottom' in styles) {
+          setAddressAlignBottom(Boolean(styles.addressAlignBottom));
+        }
+        if ('addressLine2Offset' in styles && typeof styles.addressLine2Offset === 'number') {
+          setAddressLine2Offset(styles.addressLine2Offset);
         }
       }
     }
@@ -317,6 +347,8 @@ const App = () => {
             senderAddressMaxChars={senderAddressMaxChars}
             senderPostalCodeAdvance={senderPostalCodeAdvance}
             convertsToKanjiNumber={convertsToKanjiNumber}
+            addressAlignBottom={addressAlignBottom}
+            addressLine2Offset={addressLine2Offset}
             setPreviousFamilyIndex={setPreviousFamilyIndex}
             setNextFamilyIndex={setNextFamilyIndex}
             setSender={updateSender}
@@ -327,6 +359,8 @@ const App = () => {
             setPostalCodeAdvance={updatePostalCodeAdvance}
             setSenderAddressMaxChars={updateSenderAddressMaxChars}
             setSenderPostalCodeAdvance={updateSenderPostalCodeAdvance}
+            setAddressAlignBottom={updateAddressAlignBottom}
+            setAddressLine2Offset={updateAddressLine2Offset}
             updateSenderCsvData={updateSenderCsvData}
             saveSenderCsv={saveSenderCsvWrapper}
             downloadSettings={downloadSettingsWrapper}

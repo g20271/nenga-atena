@@ -14,9 +14,10 @@ const Details = styled.div`
 const DetailedLine = styled.div``;
 
 const LeftLabel = styled.div`
-  width: 4em;
-  margin-right: 10px;
+  width: 6.2em;
+  margin-right: 8px;
   display: inline-block;
+  white-space: nowrap;
 `;
 
 const Input = styled(InputBox)<{ length: number }>`
@@ -32,6 +33,8 @@ interface PostCardSettingsProps {
   postalCodeAdvance: number;
   senderAddressMaxChars: number;
   senderPostalCodeAdvance: number;
+  addressAlignBottom: boolean;
+  addressLine2Offset: number;
   setSelectedPart(value: Part): void;
   setPositions: (value: Positions) => void;
   setFontSizes: (value: FontSizes) => void;
@@ -40,6 +43,8 @@ interface PostCardSettingsProps {
   setPostalCodeAdvance: (value: number) => void;
   setSenderAddressMaxChars: (value: number) => void;
   setSenderPostalCodeAdvance: (value: number) => void;
+  setAddressAlignBottom: (value: boolean) => void;
+  setAddressLine2Offset: (value: number) => void;
 }
 
 const PostCardSettings = ({
@@ -51,6 +56,8 @@ const PostCardSettings = ({
   postalCodeAdvance,
   senderAddressMaxChars,
   senderPostalCodeAdvance,
+  addressAlignBottom,
+  addressLine2Offset,
   setSelectedPart,
   setPositions,
   setFontSizes,
@@ -59,6 +66,8 @@ const PostCardSettings = ({
   setPostalCodeAdvance,
   setSenderAddressMaxChars,
   setSenderPostalCodeAdvance,
+  setAddressAlignBottom,
+  setAddressLine2Offset,
 }: PostCardSettingsProps) => {
   const addressPartItems: { key: Part; label: string }[] = [
     { key: 'name', label: '名前' },
@@ -104,6 +113,15 @@ const PostCardSettings = ({
 
   const changeSenderPostalCodeAdvance = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSenderPostalCodeAdvance(parseFloat(e.target.value));
+  };
+
+  const changeAddressAlignBottom = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setAddressAlignBottom(e.target.checked);
+  };
+
+  const changeAddressLine2Offset = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseFloat(e.target.value);
+    setAddressLine2Offset(Number.isNaN(val) ? 0 : val);
   };
 
   return (
@@ -168,15 +186,39 @@ const PostCardSettings = ({
           mm（{lineHeights[selectedPart] * 4} Q）
         </DetailedLine>
         {selectedPart === 'address' && (
-          <DetailedLine>
-            <LeftLabel>最大字数</LeftLabel>
-            <Input
-              type="number"
-              length={4}
-              value={addressMaxChars}
-              onChange={changeAddressMaxChars}
-            />
-          </DetailedLine>
+          <>
+            <DetailedLine>
+              <LeftLabel>最大字数</LeftLabel>
+              <Input
+                type="number"
+                length={4}
+                value={addressMaxChars}
+                onChange={changeAddressMaxChars}
+              />
+            </DetailedLine>
+            <DetailedLine>
+              <LeftLabel>2行目下揃え</LeftLabel>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={addressAlignBottom}
+                  onChange={changeAddressAlignBottom}
+                />{' '}
+                1行目の下に揃える
+              </label>
+            </DetailedLine>
+            <DetailedLine>
+              <LeftLabel>2行目下げ</LeftLabel>
+              <Input
+                type="number"
+                length={4}
+                value={addressLine2Offset}
+                step={0.5}
+                onChange={changeAddressLine2Offset}
+              />{' '}
+              mm
+            </DetailedLine>
+          </>
         )}
         {selectedPart === 'postalCode' && (
           <DetailedLine>

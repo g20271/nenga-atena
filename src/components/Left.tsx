@@ -78,6 +78,8 @@ interface LeftProps {
   senderAddressMaxChars: number;
   senderPostalCodeAdvance: number;
   convertsToKanjiNumber: boolean;
+  addressAlignBottom: boolean;
+  addressLine2Offset: number;
   setPreviousFamilyIndex: () => void;
   setNextFamilyIndex: () => void;
   setSender: (value: Sender) => void;
@@ -88,6 +90,8 @@ interface LeftProps {
   setPostalCodeAdvance: (value: number) => void;
   setSenderAddressMaxChars: (value: number) => void;
   setSenderPostalCodeAdvance: (value: number) => void;
+  setAddressAlignBottom: (value: boolean) => void;
+  setAddressLine2Offset: (value: number) => void;
   updateSenderCsvData: (text: string) => void;
   saveSenderCsv: () => void;
   downloadSettings: () => void;
@@ -106,6 +110,8 @@ const Left = ({
   senderAddressMaxChars,
   senderPostalCodeAdvance,
   convertsToKanjiNumber,
+  addressAlignBottom,
+  addressLine2Offset,
   setPreviousFamilyIndex,
   setNextFamilyIndex,
   setSender,
@@ -116,6 +122,8 @@ const Left = ({
   setPostalCodeAdvance,
   setSenderAddressMaxChars,
   setSenderPostalCodeAdvance,
+  setAddressAlignBottom,
+  setAddressLine2Offset,
   updateSenderCsvData,
   saveSenderCsv,
   downloadSettings,
@@ -167,6 +175,8 @@ const Left = ({
         senderAddressMaxChars={senderAddressMaxChars}
         senderPostalCodeAdvance={senderPostalCodeAdvance}
         convertsToKanjiNumber={convertsToKanjiNumber}
+        addressAlignBottom={addressAlignBottom}
+        addressLine2Offset={addressLine2Offset}
         selectedPart={selectedPart}
         setSelectedPart={setSelectedPart}
       />
@@ -186,6 +196,8 @@ const Left = ({
         postalCodeAdvance={postalCodeAdvance}
         senderAddressMaxChars={senderAddressMaxChars}
         senderPostalCodeAdvance={senderPostalCodeAdvance}
+        addressAlignBottom={addressAlignBottom}
+        addressLine2Offset={addressLine2Offset}
         setSelectedPart={setSelectedPart}
         setPositions={setPositions}
         setFontSizes={setFontSizes}
@@ -194,6 +206,8 @@ const Left = ({
         setPostalCodeAdvance={setPostalCodeAdvance}
         setSenderAddressMaxChars={setSenderAddressMaxChars}
         setSenderPostalCodeAdvance={setSenderPostalCodeAdvance}
+        setAddressAlignBottom={setAddressAlignBottom}
+        setAddressLine2Offset={setAddressLine2Offset}
       />
       <SenderSection>
         <SenderTitle>差出人</SenderTitle>

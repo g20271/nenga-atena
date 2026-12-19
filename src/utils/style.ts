@@ -12,6 +12,8 @@ export interface StyleSettings {
   postalCodeAdvance: number;
   senderAddressMaxChars: number;
   senderPostalCodeAdvance: number;
+  addressAlignBottom?: boolean;
+  addressLine2Offset?: number;
 }
 
 export const saveStylesToLocalStorage = (
@@ -22,6 +24,8 @@ export const saveStylesToLocalStorage = (
   postalCodeAdvance: number,
   senderAddressMaxChars: number,
   senderPostalCodeAdvance: number,
+  addressAlignBottom: boolean,
+  addressLine2Offset: number,
 ) => {
   const json = JSON.stringify({
     positions,
@@ -31,6 +35,8 @@ export const saveStylesToLocalStorage = (
     postalCodeAdvance,
     senderAddressMaxChars,
     senderPostalCodeAdvance,
+    addressAlignBottom,
+    addressLine2Offset,
   });
   localStorage.setItem('styles', json);
 };
@@ -43,6 +49,8 @@ export const downloadStyleSettings = (
   postalCodeAdvance: number,
   senderAddressMaxChars: number,
   senderPostalCodeAdvance: number,
+  addressAlignBottom: boolean,
+  addressLine2Offset: number,
 ) => {
   const settings: StyleSettings = {
     positions,
@@ -52,6 +60,8 @@ export const downloadStyleSettings = (
     postalCodeAdvance,
     senderAddressMaxChars,
     senderPostalCodeAdvance,
+    addressAlignBottom,
+    addressLine2Offset,
   };
   const json = JSON.stringify(settings, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
