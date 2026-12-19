@@ -336,6 +336,7 @@ const App = () => {
         <Right>
           <Address
             families={families}
+            sender={sender}
             editsCsv={editsCsv}
             displaysOnlyPrintable={displaysOnlyPrintable}
             updateFamilies={updateFamilies}

@@ -38,12 +38,12 @@ export const createEmptySender = (): Sender => ({
 });
 
 export const readSenderCsv = (csv: string): Sender | null => {
-  const lines = csv.split('\n');
+  const lines = csv.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
   if (lines.length < 2) {
     return null;
   }
 
-  const headers = lines[0].split(',');
+  const headers = lines[0].split(',').map((h) => h.trim());
   const bodies = lines[1].split(',');
   const reversedLabels: { [key in string]: string } = senderFields.reduce(
     (previous, current) => ({ [current.label]: current.key, ...previous }),

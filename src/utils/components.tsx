@@ -17,6 +17,7 @@ const ButtonStyle = css`
   border-radius: 4px;
   cursor: pointer;
   box-sizing: content-box;
+  white-space: nowrap;
   background: ${keyColor};
 
   &:hover {

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import styled from 'styled-components';
 import { YubinBangoCore } from 'yubinbango-core-strict';
 import { prefectures } from '../const/prefectures';
 import { fontFamily } from '../const/style';
 import { familyFields, familiesToCsv, isEmptyFamily, Family } from '../utils/family';
+import { Sender } from '../utils/sender';
 
 const Wrapper = styled.div`
   width: 100%;
@@ -18,14 +19,18 @@ const Tr = styled.tr`
 
 const Th = styled.th<{ length: number }>`
   width: ${(props) => props.length}em;
+  min-width: ${(props) => props.length}em;
+  white-space: nowrap;
 `;
 
 const Input = styled.input`
   width: 100%;
+  min-width: 0;
   height: 18px;
   font-size: 12px;
   font-family: ${fontFamily};
   border: none;
+  border-bottom: 1px solid #f0f0f0;
   background: transparent;
 `;
 
@@ -42,6 +47,7 @@ const Textarea = styled.textarea`
 
 interface NavigationProps {
   families: Family[];
+  sender: Sender;
   editsCsv: boolean;
   displaysOnlyPrintable: boolean;
   updateFamilies: (families: Family[]) => void;
@@ -51,6 +57,7 @@ interface NavigationProps {
 
 const Address = ({
   families,
+  sender,
   editsCsv,
   displaysOnlyPrintable,
   updateFamilies,
@@ -106,12 +113,33 @@ const Address = ({
   };
 
   const textFields = familyFields.slice(1).map((field) => field.key);
-  const displayingFamilies = families.filter(
-    (family, index) => family.enabled || !displaysOnlyPrintable || index === families.length - 1,
-  );
+  const displayingFamilies = families
+    .map((family, originalIndex) => ({ family, originalIndex }))
+    .filter(
+      ({ family, originalIndex }) =>
+        family.enabled || !displaysOnlyPrintable || originalIndex === families.length - 1,
+    );
+
+  const senderNameOptions = useMemo(() => {
+    const names = new Set<string>();
+    if (sender.personalName) names.add(sender.personalName);
+    if (sender.consecutiveName1) names.add(sender.consecutiveName1);
+    if (sender.consecutiveName2) names.add(sender.consecutiveName2);
+    if (sender.consecutiveName3) names.add(sender.consecutiveName3);
+    for (const family of families) {
+      if (family.senderPersonalName) names.add(family.senderPersonalName);
+      if (family.senderConsecutiveName1) names.add(family.senderConsecutiveName1);
+    }
+    return Array.from(names);
+  }, [families, sender]);
 
   return (
     <Wrapper>
+      <datalist id="sender-name-suggestions">
+        {senderNameOptions.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
       {!editsCsv ? (
         <table>
           <tbody>
@@ -121,9 +149,9 @@ const Address = ({
               <Th length={5}>名</Th>
               <Th length={6}>郵便番号</Th>
               <Th length={5}>都道府県</Th>
-              <Th length={14}>市区町村</Th>
-              <Th length={10}>番地</Th>
-              <Th length={20}>建物名等</Th>
+              <Th length={10}>市区町村</Th>
+              <Th length={8}>番地</Th>
+              <Th length={12}>建物名等</Th>
               <Th length={7}>連名1</Th>
               <Th length={5}>連名2</Th>
               <Th length={5}>連名3</Th>
@@ -131,8 +159,10 @@ const Address = ({
               <Th length={6}>連名1肩書</Th>
               <Th length={6}>連名2肩書</Th>
               <Th length={6}>連名3肩書</Th>
+              <Th length={5}>差出人名</Th>
+              <Th length={6}>差出人連名1</Th>
             </Tr>
-            {displayingFamilies.map((family, lineIndex) => {
+            {displayingFamilies.map(({ family, originalIndex }) => {
               const errors: string[] = [];
               // postal code
               if (!/^[0-9]{7}$/.test(family.postalCode)) {
@@ -144,27 +174,32 @@ const Address = ({
               }
 
               return (
-                <React.Fragment key={lineIndex}>
-                  <Tr key={lineIndex}>
+                <React.Fragment key={originalIndex}>
+                  <Tr key={originalIndex}>
                     <td>
                       <input
                         type="checkbox"
                         checked={family.enabled}
-                        onChange={(e) => changeEnabled(e, lineIndex)}
-                        onSelect={() => selectFamily(lineIndex)}
+                        onChange={(e) => changeEnabled(e, originalIndex)}
+                        onSelect={() => selectFamily(originalIndex)}
                       />
                     </td>
-                    {textFields.map((field, index) => (
+                    {textFields.map((field) => (
                       <td key={field}>
                         <Input
                           value={family[field] as string}
+                          list={
+                            field === 'senderPersonalName' || field === 'senderConsecutiveName1'
+                              ? 'sender-name-suggestions'
+                              : undefined
+                          }
                           onChange={(e) => {
-                            changeTextField(e, lineIndex, field);
+                            changeTextField(e, originalIndex, field);
                             if (field === 'postalCode') {
-                              predictPostalCode(e.target.value, lineIndex);
+                              predictPostalCode(e.target.value, originalIndex);
                             }
                           }}
-                          onSelect={() => selectFamily(lineIndex)}
+                          onSelect={() => selectFamily(originalIndex)}
                         />
                       </td>
                     ))}

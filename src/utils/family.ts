@@ -14,6 +14,8 @@ export interface Family {
   consecutiveTitle1: string;
   consecutiveTitle2: string;
   consecutiveTitle3: string;
+  senderPersonalName: string;
+  senderConsecutiveName1: string;
 }
 
 export const familyFields: { key: keyof Family; label: string }[] = [
@@ -32,6 +34,8 @@ export const familyFields: { key: keyof Family; label: string }[] = [
   { key: 'consecutiveTitle1', label: '連名1肩書' },
   { key: 'consecutiveTitle2', label: '連名2肩書' },
   { key: 'consecutiveTitle3', label: '連名3肩書' },
+  { key: 'senderPersonalName', label: '差出人名' },
+  { key: 'senderConsecutiveName1', label: '差出人連名1' },
 ];
 
 export const normalizeFamily = (family: Partial<Family>): Family => ({
@@ -50,6 +54,8 @@ export const normalizeFamily = (family: Partial<Family>): Family => ({
   consecutiveTitle1: family.consecutiveTitle1 ?? '',
   consecutiveTitle2: family.consecutiveTitle2 ?? '',
   consecutiveTitle3: family.consecutiveTitle3 ?? '',
+  senderPersonalName: family.senderPersonalName ?? '',
+  senderConsecutiveName1: family.senderConsecutiveName1 ?? '',
 });
 
 export const readCsv = (csv: string) => {
@@ -150,7 +156,9 @@ export const isEmptyFamily = (family: Family) =>
   family.title.length === 0 &&
   family.consecutiveTitle1.length === 0 &&
   family.consecutiveTitle2.length === 0 &&
-  family.consecutiveTitle3.length === 0;
+  family.consecutiveTitle3.length === 0 &&
+  family.senderPersonalName.length === 0 &&
+  family.senderConsecutiveName1.length === 0;
 
 export const fillFamilies = (families: Partial<Family>[]) => {
   const normalizedFamilies = families.map(normalizeFamily);

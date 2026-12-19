@@ -202,10 +202,23 @@ export const drawFamilyImage = async (
   }
 
   // sender
-  if (!isSenderEmpty(sender)) {
+  const hasRowSenderOverride =
+    (family.senderPersonalName && family.senderPersonalName.length > 0) ||
+    (family.senderConsecutiveName1 && family.senderConsecutiveName1.length > 0);
+  const effectiveSender: Sender = hasRowSenderOverride
+    ? {
+        ...sender,
+        personalName: family.senderPersonalName || sender.personalName,
+        consecutiveName1: family.senderConsecutiveName1 || '',
+        consecutiveName2: '',
+        consecutiveName3: '',
+      }
+    : sender;
+
+  if (!isSenderEmpty(effectiveSender)) {
     // sender postal code
     drawLineChars(
-      sender.postalCode,
+      effectiveSender.postalCode,
       positions.senderPostalCode,
       fontName,
       fontSizes.senderPostalCode,
@@ -215,9 +228,12 @@ export const drawFamilyImage = async (
     );
 
     // sender address
-    const senderAddress0 = consistentAddress(sender.prefecture + sender.municipalities, convertsToKanjiNumber);
-    const senderAddress1 = consistentAddress(sender.address, convertsToKanjiNumber);
-    const senderAddress2 = consistentAddress(sender.building, convertsToKanjiNumber);
+    const senderAddress0 = consistentAddress(
+      effectiveSender.prefecture + effectiveSender.municipalities,
+      convertsToKanjiNumber,
+    );
+    const senderAddress1 = consistentAddress(effectiveSender.address, convertsToKanjiNumber);
+    const senderAddress2 = consistentAddress(effectiveSender.building, convertsToKanjiNumber);
 
     const senderAddressLines: string[] = [senderAddress0];
     if (senderAddressLines.at(-1)!.length + senderAddress1.length > senderAddressMaxChars) {
@@ -246,19 +262,26 @@ export const drawFamilyImage = async (
 
     // sender name
     const senderNames = [
-      sender.personalName,
-      sender.consecutiveName1,
-      sender.consecutiveName2,
-      sender.consecutiveName3,
+      effectiveSender.personalName,
+      effectiveSender.consecutiveName1,
+      effectiveSender.consecutiveName2,
+      effectiveSender.consecutiveName3,
     ].filter((name) => name.length > 0);
-    const maxSenderPersonalNameLength = Math.max(...senderNames.map((name) => name.length));
+    const maxSenderPersonalNameLength = Math.max(0, ...senderNames.map((name) => name.length));
+    const trimmedSenderFamilyName = effectiveSender.familyName.replace(/[ 　]+$/, '');
     const senderFamilyName =
-      sender.familyName + (sender.familyName.length + maxSenderPersonalNameLength < 4 ? '　' : '');
+      trimmedSenderFamilyName +
+      (trimmedSenderFamilyName.length > 0 &&
+      trimmedSenderFamilyName.length + maxSenderPersonalNameLength < 8
+        ? '　'
+        : '');
 
     for (let namei = 0; namei < senderNames.length; namei++) {
       const x = positions.senderName[0] - namei * lineHeights.senderName;
+      const justifiedSenderGivenName = justifyName(senderNames[namei], maxSenderPersonalNameLength);
       const name = consistentAddress(
-        (namei === 0 ? senderFamilyName : '　'.repeat(senderFamilyName.length)) + senderNames[namei],
+        (namei === 0 ? senderFamilyName : '　'.repeat(senderFamilyName.length)) +
+          justifiedSenderGivenName,
         convertsToKanjiNumber,
       );
       drawLineChars(
