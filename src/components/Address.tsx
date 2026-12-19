@@ -34,6 +34,17 @@ const Input = styled.input`
   background: transparent;
 `;
 
+const Select = styled.select`
+  width: 100%;
+  height: 20px;
+  font-size: 12px;
+  font-family: ${fontFamily};
+  border: none;
+  border-bottom: 1px solid #f0f0f0;
+  background: transparent;
+  cursor: pointer;
+`;
+
 const CautionTd = styled.td`
   color: #c00;
   font-weight: bold;
@@ -76,7 +87,7 @@ const Address = ({
   };
 
   const changeTextField = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
     lineIndex: number,
     key: keyof Family,
   ) => {
@@ -147,6 +158,7 @@ const Address = ({
               <Th length={2}>印刷</Th>
               <Th length={5}>氏</Th>
               <Th length={5}>名</Th>
+              <Th length={5}>敬称</Th>
               <Th length={6}>郵便番号</Th>
               <Th length={5}>都道府県</Th>
               <Th length={10}>市区町村</Th>
@@ -186,21 +198,38 @@ const Address = ({
                     </td>
                     {textFields.map((field) => (
                       <td key={field}>
-                        <Input
-                          value={family[field] as string}
-                          list={
-                            field === 'senderPersonalName' || field === 'senderConsecutiveName1'
-                              ? 'sender-name-suggestions'
-                              : undefined
-                          }
-                          onChange={(e) => {
-                            changeTextField(e, originalIndex, field);
-                            if (field === 'postalCode') {
-                              predictPostalCode(e.target.value, originalIndex);
+                        {field === 'honorific' ? (
+                          <Select
+                            value={family.honorific}
+                            onChange={(e) => changeTextField(e, originalIndex, field)}
+                            onFocus={() => selectFamily(originalIndex)}
+                          >
+                            {family.honorific === '' && <option value="">(様)</option>}
+                            <option value="様">様</option>
+                            <option value="御中">御中</option>
+                            {family.honorific !== '' &&
+                              family.honorific !== '様' &&
+                              family.honorific !== '御中' && (
+                                <option value={family.honorific}>{family.honorific}</option>
+                              )}
+                          </Select>
+                        ) : (
+                          <Input
+                            value={family[field] as string}
+                            list={
+                              field === 'senderPersonalName' || field === 'senderConsecutiveName1'
+                                ? 'sender-name-suggestions'
+                                : undefined
                             }
-                          }}
-                          onSelect={() => selectFamily(originalIndex)}
-                        />
+                            onChange={(e) => {
+                              changeTextField(e, originalIndex, field);
+                              if (field === 'postalCode') {
+                                predictPostalCode(e.target.value, originalIndex);
+                              }
+                            }}
+                            onSelect={() => selectFamily(originalIndex)}
+                          />
+                        )}
                       </td>
                     ))}
                   </Tr>

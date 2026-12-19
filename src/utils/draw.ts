@@ -141,7 +141,11 @@ export const drawFamilyImage = async (
   const maxSurnameLength = Math.max(0, ...nameEntries.map((entry) => entry.surname.length));
   const maxPersonalNameLength = Math.max(0, ...nameEntries.map((entry) => entry.givenName.length));
   const surnameSeparator =
-    maxSurnameLength > 0 && maxSurnameLength + maxPersonalNameLength < 8 ? '　' : '';
+    maxSurnameLength > 0 &&
+    maxPersonalNameLength > 0 &&
+    maxSurnameLength + maxPersonalNameLength < 8
+      ? '　'
+      : '';
 
   const maxTitleLength = Math.max(0, ...nameEntries.map((entry) => entry.title.length));
   const titleRatio = 0.5;
@@ -193,16 +197,18 @@ export const drawFamilyImage = async (
       context,
     );
     const suffixRatio = 0.7;
+    const suffixFontSize = fontSizes.name * suffixRatio;
+    const suffixText = family.honorific && family.honorific.length > 0 ? family.honorific : '様';
     const suffixY =
       effectiveNameY +
       fontSizes.name * (maxSurnameLength + surnameSeparator.length + maxPersonalNameLength) +
       4;
     drawLineChars(
-      '様',
+      suffixText,
       [x - (fontSizes.name * (1.0 - suffixRatio)) / 2, suffixY],
       fontName,
-      fontSizes.name * suffixRatio,
-      0,
+      suffixFontSize,
+      suffixFontSize,
       true,
       context,
     );

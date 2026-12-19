@@ -2,6 +2,7 @@ export interface Family {
   enabled: boolean;
   familyName: string;
   personalName: string;
+  honorific: string;
   postalCode: string;
   prefecture: string;
   municipalities: string;
@@ -22,6 +23,7 @@ export const familyFields: { key: keyof Family; label: string }[] = [
   { key: 'enabled', label: '印刷' },
   { key: 'familyName', label: '姓' },
   { key: 'personalName', label: '名' },
+  { key: 'honorific', label: '敬称' },
   { key: 'postalCode', label: '郵便番号' },
   { key: 'prefecture', label: '都道府県' },
   { key: 'municipalities', label: '市区町村' },
@@ -42,6 +44,7 @@ export const normalizeFamily = (family: Partial<Family>): Family => ({
   enabled: Boolean(family.enabled),
   familyName: family.familyName ?? '',
   personalName: family.personalName ?? '',
+  honorific: family.honorific ?? '',
   postalCode: family.postalCode ?? '',
   prefecture: family.prefecture ?? '',
   municipalities: family.municipalities ?? '',
@@ -145,6 +148,7 @@ export const isEmptyFamily = (family: Family) =>
   !family.enabled &&
   family.familyName.length === 0 &&
   family.personalName.length === 0 &&
+  family.honorific.length === 0 &&
   family.postalCode.length === 0 &&
   family.prefecture.length === 0 &&
   family.municipalities.length === 0 &&
