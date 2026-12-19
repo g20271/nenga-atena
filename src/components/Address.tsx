@@ -124,9 +124,13 @@ const Address = ({
               <Th length={14}>市区町村</Th>
               <Th length={10}>番地</Th>
               <Th length={20}>建物名等</Th>
-              <Th length={5}>連名1</Th>
+              <Th length={7}>連名1</Th>
               <Th length={5}>連名2</Th>
               <Th length={5}>連名3</Th>
+              <Th length={6}>肩書</Th>
+              <Th length={6}>連名1肩書</Th>
+              <Th length={6}>連名2肩書</Th>
+              <Th length={6}>連名3肩書</Th>
             </Tr>
             {displayingFamilies.map((family, lineIndex) => {
               const errors: string[] = [];

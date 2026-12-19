@@ -10,6 +10,10 @@ export interface Family {
   consecutiveName1: string;
   consecutiveName2: string;
   consecutiveName3: string;
+  title: string;
+  consecutiveTitle1: string;
+  consecutiveTitle2: string;
+  consecutiveTitle3: string;
 }
 
 export const familyFields: { key: keyof Family; label: string }[] = [
@@ -24,12 +28,34 @@ export const familyFields: { key: keyof Family; label: string }[] = [
   { key: 'consecutiveName1', label: '連名1' },
   { key: 'consecutiveName2', label: '連名2' },
   { key: 'consecutiveName3', label: '連名3' },
+  { key: 'title', label: '肩書' },
+  { key: 'consecutiveTitle1', label: '連名1肩書' },
+  { key: 'consecutiveTitle2', label: '連名2肩書' },
+  { key: 'consecutiveTitle3', label: '連名3肩書' },
 ];
+
+export const normalizeFamily = (family: Partial<Family>): Family => ({
+  enabled: Boolean(family.enabled),
+  familyName: family.familyName ?? '',
+  personalName: family.personalName ?? '',
+  postalCode: family.postalCode ?? '',
+  prefecture: family.prefecture ?? '',
+  municipalities: family.municipalities ?? '',
+  address: family.address ?? '',
+  building: family.building ?? '',
+  consecutiveName1: family.consecutiveName1 ?? '',
+  consecutiveName2: family.consecutiveName2 ?? '',
+  consecutiveName3: family.consecutiveName3 ?? '',
+  title: family.title ?? '',
+  consecutiveTitle1: family.consecutiveTitle1 ?? '',
+  consecutiveTitle2: family.consecutiveTitle2 ?? '',
+  consecutiveTitle3: family.consecutiveTitle3 ?? '',
+});
 
 export const readCsv = (csv: string) => {
   const data: Family[] = [];
-  const lines = csv.split('\n');
-  const headers = lines[0].split(',');
+  const lines = csv.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  const headers = lines[0].split(',').map((h) => h.trim());
   const reversedLabels: { [key in string]: string } = familyFields.reduce(
     (previous, current) => ({ [current.label]: current.key, ...previous }),
     {},
@@ -45,12 +71,7 @@ export const readCsv = (csv: string) => {
         family[reversedLabels[headers[x]]] = bodies[x];
       }
     }
-    for (let { key } of familyFields) {
-      if (!(key in family)) {
-        family[key] = '';
-      }
-    }
-    data.push(family as any as Family);
+    data.push(normalizeFamily(family));
   }
   return data;
 };
@@ -125,22 +146,15 @@ export const isEmptyFamily = (family: Family) =>
   family.building.length === 0 &&
   family.consecutiveName1.length === 0 &&
   family.consecutiveName2.length === 0 &&
-  family.consecutiveName3.length === 0;
+  family.consecutiveName3.length === 0 &&
+  family.title.length === 0 &&
+  family.consecutiveTitle1.length === 0 &&
+  family.consecutiveTitle2.length === 0 &&
+  family.consecutiveTitle3.length === 0;
 
-export const fillFamilies = (families: Family[]) => {
-  const filteredFamilies = families.filter((family) => !isEmptyFamily(family));
-  const newFamily = [...new Array(1)].map<Family>(() => ({
-    enabled: false,
-    familyName: '',
-    personalName: '',
-    postalCode: '',
-    prefecture: '',
-    municipalities: '',
-    address: '',
-    building: '',
-    consecutiveName1: '',
-    consecutiveName2: '',
-    consecutiveName3: '',
-  }));
+export const fillFamilies = (families: Partial<Family>[]) => {
+  const normalizedFamilies = families.map(normalizeFamily);
+  const filteredFamilies = normalizedFamilies.filter((family) => !isEmptyFamily(family));
+  const newFamily = [normalizeFamily({})];
   return [...filteredFamilies, ...newFamily];
 };

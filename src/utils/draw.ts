@@ -96,40 +96,89 @@ export const drawFamilyImage = async (
   }
 
   // name
-  const names = [
-    family.personalName,
-    family.consecutiveName1,
-    family.consecutiveName2,
-    family.consecutiveName3,
-  ].filter((name) => name.length > 0);
-  const maxPersonalNameLength = Math.max(...names.map((name) => name.length));
-  for (let i = 0; i < names.length; i++) {
-    names[i] = justifyName(names[i], maxPersonalNameLength);
-  }
-  const familyName =
-    family.familyName + (family.familyName.length + maxPersonalNameLength < 8 ? '　' : '');
+  const parseConsecutiveName = (rawName: string): { surname: string; givenName: string } => {
+    const trimmed = rawName.trim();
+    const match = trimmed.match(/^([^\s　]+)[\s　]+(.+)$/);
+    if (match) {
+      return { surname: match[1], givenName: match[2] };
+    }
+    return { surname: '', givenName: trimmed };
+  };
 
-  for (let namei = 0; namei < names.length; namei++) {
+  interface NameEntry {
+    surname: string;
+    givenName: string;
+    title: string;
+  }
+
+  const nameEntries: NameEntry[] = [];
+  if (family.personalName.length > 0 || family.familyName.length > 0) {
+    nameEntries.push({
+      surname: family.familyName,
+      givenName: family.personalName,
+      title: family.title || '',
+    });
+  }
+  const consecutivePairs: [string, string][] = [
+    [family.consecutiveName1, family.consecutiveTitle1 || ''],
+    [family.consecutiveName2, family.consecutiveTitle2 || ''],
+    [family.consecutiveName3, family.consecutiveTitle3 || ''],
+  ];
+  for (const [rawName, rawTitle] of consecutivePairs) {
+    if (rawName.length > 0) {
+      const { surname, givenName } = parseConsecutiveName(rawName);
+      nameEntries.push({ surname, givenName, title: rawTitle });
+    }
+  }
+
+  const maxSurnameLength = Math.max(0, ...nameEntries.map((entry) => entry.surname.length));
+  const maxPersonalNameLength = Math.max(0, ...nameEntries.map((entry) => entry.givenName.length));
+  const surnameSeparator =
+    maxSurnameLength > 0 && maxSurnameLength + maxPersonalNameLength < 8 ? '　' : '';
+
+  const maxTitleLength = Math.max(0, ...nameEntries.map((entry) => entry.title.length));
+  const titleRatio = 0.5;
+  const titleFontSize = fontSizes.name * titleRatio;
+  const titleGap = fontSizes.name * 0.25;
+  const minTitleTopY = 30;
+  let effectiveNameY = positions.name[1];
+  if (maxTitleLength > 0) {
+    const maxTitleHeight = maxTitleLength * titleFontSize;
+    const desiredTitleTopY = positions.name[1] - titleGap - maxTitleHeight;
+    if (desiredTitleTopY < minTitleTopY) {
+      effectiveNameY = positions.name[1] + (minTitleTopY - desiredTitleTopY);
+    }
+  }
+
+  for (let namei = 0; namei < nameEntries.length; namei++) {
+    const entry = nameEntries[namei];
     const x = positions.name[0] - namei * lineHeights.name;
-    const name = consistentAddress(
-      (namei === 0 ? familyName : '　'.repeat(familyName.length)) + names[namei],
-      convertsToKanjiNumber,
-    );
-    // for (let i = 0; i < name.length; i++) {
-    //   const y = positions.name[1] + fontSizes.name * i;
-    //   drawLineChars(
-    //     name[i],
-    //     [x, y],
-    //     fontName,
-    //     fontSizes.name,
-    //     fontSizes.name,
-    //     true,
-    //     context,
-    //   );
-    // }
+
+    if (entry.title.length > 0) {
+      const titleText = consistentAddress(entry.title, convertsToKanjiNumber);
+      const titleY = effectiveNameY - titleGap - titleText.length * titleFontSize;
+      const titleX = x - (fontSizes.name - titleFontSize) / 2;
+      drawLineChars(
+        titleText,
+        [titleX, titleY],
+        fontName,
+        titleFontSize,
+        titleFontSize,
+        true,
+        context,
+      );
+    }
+
+    const surnamePart =
+      entry.surname.length > 0
+        ? justifyName(entry.surname, maxSurnameLength) + surnameSeparator
+        : '　'.repeat(maxSurnameLength + surnameSeparator.length);
+    const givenNamePart = justifyName(entry.givenName, maxPersonalNameLength);
+    const name = consistentAddress(surnamePart + givenNamePart, convertsToKanjiNumber);
+
     drawLineChars(
       name,
-      [x, positions.name[1]],
+      [x, effectiveNameY],
       fontName,
       fontSizes.name,
       fontSizes.name,
@@ -138,7 +187,9 @@ export const drawFamilyImage = async (
     );
     const suffixRatio = 0.7;
     const suffixY =
-      positions.name[1] + fontSizes.name * (familyName.length + maxPersonalNameLength) + 4;
+      effectiveNameY +
+      fontSizes.name * (maxSurnameLength + surnameSeparator.length + maxPersonalNameLength) +
+      4;
     drawLineChars(
       '様',
       [x - (fontSizes.name * (1.0 - suffixRatio)) / 2, suffixY],

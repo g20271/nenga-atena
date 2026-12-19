@@ -42,9 +42,14 @@ const Main = styled.main`
 
 const LeftWrapper = styled.div`
   width: 300px;
+  flex-shrink: 0;
 `;
 
-const Right = styled.div``;
+const Right = styled.div`
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+`;
 
 const DescriptionWrapper = styled.div`
   margin-top: 30px;
