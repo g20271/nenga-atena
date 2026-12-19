@@ -20,7 +20,20 @@ import {
   Sender,
 } from '../utils/sender';
 import { outputPdf } from '../utils/draw';
-import { saveStylesToLocalStorage, FontSizes, LineHeights, Positions, downloadStyleSettings, readStyleSettings } from '../utils/style';
+import {
+  saveStylesToLocalStorage,
+  FontSizes,
+  LineHeights,
+  Positions,
+  downloadStyleSettings,
+  readStyleSettings,
+  normalizePositions,
+  normalizeFontSizes,
+  normalizeLineHeights,
+  DEFAULT_ORGANIZATION_POSITION,
+  DEFAULT_ORGANIZATION_FONT_SIZE,
+  DEFAULT_ORGANIZATION_LINE_HEIGHT,
+} from '../utils/style';
 
 const Page = styled.div`
   font-size: 14px;
@@ -74,6 +87,7 @@ const App = () => {
   const [positions, setPositions] = useState<Positions>({
     postalCode: [45, 11.75],
     address: [90, 30],
+    organization: [...DEFAULT_ORGANIZATION_POSITION],
     name: [62, 48],
     senderPostalCode: [6.5, 123],
     senderAddress: [30, 70],
@@ -82,6 +96,7 @@ const App = () => {
   const [fontSizes, setFontSizes] = useState<FontSizes>({
     postalCode: 8,
     address: 5,
+    organization: DEFAULT_ORGANIZATION_FONT_SIZE,
     name: 10,
     senderPostalCode: 5,
     senderAddress: 3.5,
@@ -90,6 +105,7 @@ const App = () => {
   const [lineHeights, setLineHeights] = useState<LineHeights>({
     postalCode: 8,
     address: 7,
+    organization: DEFAULT_ORGANIZATION_LINE_HEIGHT,
     name: 13,
     senderPostalCode: 4,
     senderAddress: 5,
@@ -283,9 +299,9 @@ const App = () => {
           (key) => key in styles,
         )
       ) {
-        setPositions(styles.positions);
-        setFontSizes(styles.fontSizes);
-        setLineHeights(styles.lineHeights);
+        setPositions(normalizePositions(styles.positions));
+        setFontSizes(normalizeFontSizes(styles.fontSizes));
+        setLineHeights(normalizeLineHeights(styles.lineHeights));
         setAddressMaxChars(styles.addressMaxChars);
         setPostalCodeAdvance(styles.postalCodeAdvance);
         if ('senderAddressMaxChars' in styles) {

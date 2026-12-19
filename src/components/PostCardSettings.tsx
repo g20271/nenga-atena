@@ -71,6 +71,7 @@ const PostCardSettings = ({
 }: PostCardSettingsProps) => {
   const addressPartItems: { key: Part; label: string }[] = [
     { key: 'name', label: '名前' },
+    { key: 'organization', label: '組織名' },
     { key: 'address', label: '住所' },
     { key: 'postalCode', label: '郵便番号' },
   ];

@@ -167,6 +167,7 @@ const Address = ({
               <Th length={7}>連名1</Th>
               <Th length={5}>連名2</Th>
               <Th length={5}>連名3</Th>
+              <Th length={10}>組織名</Th>
               <Th length={6}>肩書</Th>
               <Th length={6}>連名1肩書</Th>
               <Th length={6}>連名2肩書</Th>

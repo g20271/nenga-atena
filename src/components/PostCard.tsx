@@ -87,7 +87,7 @@ const PostCard = ({
       return (mm / 100) * 300;
     };
 
-    const parts: Part[] = ['name', 'address', 'postalCode', 'senderName', 'senderAddress', 'senderPostalCode'];
+    const parts: Part[] = ['name', 'organization', 'address', 'postalCode', 'senderName', 'senderAddress', 'senderPostalCode'];
     for (const part of parts) {
       const left = mmToScreenPx(positions[part][0] - 4);
       const right = mmToScreenPx(positions[part][0] + 4);
@@ -111,7 +111,7 @@ const PostCard = ({
     context.clearRect(0, 0, canvasBorderRef.current.width, canvasBorderRef.current.height);
     context.lineWidth = 4;
 
-    const parts: Part[] = ['name', 'address', 'postalCode', 'senderName', 'senderAddress', 'senderPostalCode'];
+    const parts: Part[] = ['name', 'organization', 'address', 'postalCode', 'senderName', 'senderAddress', 'senderPostalCode'];
     for (const part of parts) {
       context.strokeStyle = selectedPart === part ? '#00f' : '#ccc';
       context.beginPath();

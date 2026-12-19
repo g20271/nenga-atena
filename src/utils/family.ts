@@ -11,6 +11,7 @@ export interface Family {
   consecutiveName1: string;
   consecutiveName2: string;
   consecutiveName3: string;
+  organization: string;
   title: string;
   consecutiveTitle1: string;
   consecutiveTitle2: string;
@@ -32,6 +33,7 @@ export const familyFields: { key: keyof Family; label: string }[] = [
   { key: 'consecutiveName1', label: '連名1' },
   { key: 'consecutiveName2', label: '連名2' },
   { key: 'consecutiveName3', label: '連名3' },
+  { key: 'organization', label: '組織名' },
   { key: 'title', label: '肩書' },
   { key: 'consecutiveTitle1', label: '連名1肩書' },
   { key: 'consecutiveTitle2', label: '連名2肩書' },
@@ -53,6 +55,7 @@ export const normalizeFamily = (family: Partial<Family>): Family => ({
   consecutiveName1: family.consecutiveName1 ?? '',
   consecutiveName2: family.consecutiveName2 ?? '',
   consecutiveName3: family.consecutiveName3 ?? '',
+  organization: family.organization ?? '',
   title: family.title ?? '',
   consecutiveTitle1: family.consecutiveTitle1 ?? '',
   consecutiveTitle2: family.consecutiveTitle2 ?? '',
@@ -157,6 +160,7 @@ export const isEmptyFamily = (family: Family) =>
   family.consecutiveName1.length === 0 &&
   family.consecutiveName2.length === 0 &&
   family.consecutiveName3.length === 0 &&
+  family.organization.length === 0 &&
   family.title.length === 0 &&
   family.consecutiveTitle1.length === 0 &&
   family.consecutiveTitle2.length === 0 &&

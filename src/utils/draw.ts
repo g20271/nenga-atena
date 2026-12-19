@@ -102,6 +102,28 @@ export const drawFamilyImage = async (
     );
   }
 
+  // organization
+  if (family.organization && family.organization.length > 0) {
+    const orgLines = family.organization
+      .split(/\n/)
+      .map((line) => consistentAddress(line, convertsToKanjiNumber))
+      .filter((line) => line.length > 0);
+    for (let linei = 0; linei < orgLines.length; linei++) {
+      drawLineChars(
+        orgLines[linei],
+        [
+          positions.organization[0] - lineHeights.organization * linei,
+          positions.organization[1] + fontSizes.organization * linei,
+        ],
+        fontName,
+        fontSizes.organization,
+        fontSizes.organization,
+        true,
+        context,
+      );
+    }
+  }
+
   // name
   const parseConsecutiveName = (rawName: string): { surname: string; givenName: string } => {
     const trimmed = rawName.trim();
